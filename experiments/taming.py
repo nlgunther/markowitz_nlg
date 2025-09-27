@@ -1,10 +1,10 @@
 import cvxpy as cp
 import numpy as np
 import pandas as pd
-from backtest import BacktestResult, OptimizationInput, run_backtest
+from .backtest import BacktestResult, OptimizationInput, run_backtest
 from loguru import logger
-from markowitz import Data, Parameters, markowitz
-from utils import checkpoints_path, get_solver
+from .markowitz import Data, Parameters, markowitz
+from .utils import checkpoints_path, get_solver
 
 logger.add("file_taming.log", format="{time:YYYY-MM-DD at HH:mm:ss} | {level} | {message}",rotation="750 MB")
 

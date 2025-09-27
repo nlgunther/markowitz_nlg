@@ -12,22 +12,28 @@ import cvxpy as cp
 import numpy as np
 import pandas as pd
 from loguru import logger
-from utils import data_path, synthetic_returns
-
+from .utils import equitydatapath, synthetic_returns
+from tqdm import tqdm
 
 logger.add("file_1.log",rotation="750 MB")
 
 @lru_cache(maxsize=1)
 def load_data() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    prices = pd.read_csv(data_path() / "prices.csv", index_col=0, parse_dates=True)
-    spread = pd.read_csv(data_path() / "spreads.csv", index_col=0, parse_dates=True)
-    rf = pd.read_csv(data_path() / "rf.csv", index_col=0, parse_dates=True).iloc[:, 0]
-    volume = pd.read_csv(data_path() / "volumes_shares.csv", index_col=0, parse_dates=True)
-    if os.getenv("CI"):
-        prices = prices.tail(1800)
-        spread = spread.tail(1800)
-        rf = rf.tail(1800)
-        volume = volume.tail(1800)
+    prices = pd.read_parquet(equitydatapath()/'etfprices.parquet',engine='fastparquet').dropna()
+    # / "", index_col=0, parse_dates=True)
+    if False:
+        spread = pd.read_csv(data_path() / "spreads.csv", index_col=0, parse_dates=True)
+        rf = pd.read_csv(data_path() / "rf.csv", index_col=0, parse_dates=True).iloc[:, 0]
+        volume = pd.read_csv(data_path() / "volumes_shares.csv", index_col=0, parse_dates=True)
+        if os.getenv("CI"):
+            prices = prices.tail(1800)
+            spread = spread.tail(1800)
+            rf = rf.tail(1800)
+            volume = volume.tail(1800)
+    else:
+        spread = pd.DataFrame(0.001, index=prices.index, columns=prices.columns)
+        rf = pd.Series(0.01 / 252, index=prices.index)
+        volume = pd.DataFrame(1e6, index=prices.index, columns=prices.columns)
     return prices, spread, rf, volume
 
 
@@ -94,7 +100,7 @@ def run_backtest(strategy: Callable, risk_target: float, verbose: bool = False) 
         covariances[day] = covariance_df.loc[day]
         cholesky_factorizations[day] = np.linalg.cholesky(covariances[day].values)
 
-    for t in indices:
+    for t in tqdm(indices):
         start_time = time.perf_counter()
 
         day = prices.index[t]
@@ -110,6 +116,7 @@ def run_backtest(strategy: Callable, risk_target: float, verbose: bool = False) 
         chol_t = cholesky_factorizations[day]
         volas_t = np.sqrt(np.diag(covariance_t.values))
 
+        # creates OptimizationInput for time t
         inputs_t = OptimizationInput(
             prices_t,
             mean_t,
@@ -122,6 +129,7 @@ def run_backtest(strategy: Callable, risk_target: float, verbose: bool = False) 
             rf.iloc[t],
         )
 
+        # and passes it to strategy
         w, _, problem = strategy(inputs_t)
 
         latest_prices = prices.iloc[t]  # At t

@@ -2,3 +2,16 @@ code2flow experiments.py --output experiments.png
 dot -Tsvg classes.dot >classes.svg
 
 taming() goes to backtest()
+
+backtest.py :: 
+	load_data() only loads data; run_backtest()
+	run_backtest(): does the basic return calculations on datat from load_data()
+	applies a strategy to constructed OptimizationInput
+
+markowitz.py ::
+	main() creates dummy data
+	markowitz() takes OptimizationInput and returns weights, cash and the problem
+
+taming.py ::
+	get_basic_data_and_parameters() also creates dummy data but takes OptimizationInput as an argument inputs
+	robust_markowitz()

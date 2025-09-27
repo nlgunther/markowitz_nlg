@@ -1,0 +1,75 @@
+# from backtext.py
+@dataclass
+class OptimizationInput:
+    """
+    At time t, we have data from t-lookback to t-1.
+    """
+
+    prices: pd.DataFrame
+    mean: pd.Series
+    chol: np.array
+    volas: np.array
+    spread: pd.DataFrame
+    quantities: np.ndarray
+    cash: float
+    risk_target: float
+    risk_free: float
+
+    @property
+    def n_assets(self) -> int:
+        return self.prices.shape[1]
+    
+
+#from markowitz.py
+@dataclass
+class Data:
+    w_prevdataclass: np.ndarray  # (n_assets,) array of previous asset weights
+    idio_mean: np.ndarray  # (n_assets,) array of idiosyncratic mean returns
+    factor_mean: np.ndarray  # (n_factors,) array of factor mean returns
+    risk_free: float  # risk-free rate
+    factor_covariance_chol: np.ndarray  # (n_factors, n_factors) covariance matrix of factor returns
+    idio_volas: np.ndarray  # (n_assets,) array of idiosyncratic volatilities
+    F: np.ndarray  # (n_assets, n_factors) array of factor exposures
+    kappa_short: np.ndarray  # (n_assets,) array of shorting cost
+    kappa_borrow: float  # borrowing cost
+    kappa_spread: np.ndarray  # (n_assets,) array of bid-ask spreads
+    kappa_impact: np.ndarray  # (n_assets,) array of market impact costs
+
+    @property
+    def n_assets(self) -> int:
+        return self.w_prev.size
+
+    @property
+    def volas(self) -> np.ndarray:
+        return self.idio_volas + np.linalg.norm(self.F @ self.factor_covariance_chol, axis=1)
+    
+
+@dataclass
+class Parameters:
+    w_min: np.ndarray  # (n_assets,) array of lower bounds on asset weights
+    w_max: np.ndarray  # (n_assets,) array of upper bounds on asset weights
+    c_min: float  # lower bound on cash weight
+    c_max: float  # upper bound on cash weight
+    z_min: np.ndarray  # (n_assets,) array of lower bounds on trades
+    z_max: np.ndarray  # (n_assets,) array of upper bounds on trades
+    T_tar: float  # turnover target
+    L_tar: float  # leverage target
+    rho_mean: np.ndarray  # (n_assets,) array of mean returns for rho
+    rho_covariance: float  # uncertainty in covariance matrix
+    gamma_hold: float  # holding cost
+    gamma_trade: float  # trading cost
+    gamma_turn: float  # turnover cost
+    gamma_risk: float  # risk cost
+    gamma_leverage: float  # leverage cost
+    risk_target: float  # risk target as volatility
+
+
+'''
+stratgies are passed as the first argument to run_backtest().
+inputs in the form of OptimizationInput are created in backtest.py and passed to the strategy at each time step.
+The strategy returns a tuple (w, c, problem), where w is the new weights, c is the cash weight, and problem is the cvxpy Problem instance.
+The strategy can use the data in inputs to set up and solve a portfolio optimization problem.
+So the plan should be to create OptimizationInput in the stuyle of taming.py and pass it to markowitz().
+This leaves open the use of markwitz_*() in other contexts, such as tuning_utils.py, where the inputs are not in the form of OptimizationInput
+but rather in the form Data and Parameters.
+'''

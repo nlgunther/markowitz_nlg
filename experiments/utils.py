@@ -6,7 +6,10 @@ import numpy as np
 import pandas as pd
 
 __folder = Path(__file__).parent
+__datapath = Path(r'G:\My Drive\PersonalFinance\ETF_convex\data')
 
+def equitydatapath() -> Path:
+    return __datapath
 
 def checkpoints_path() -> Path:
     return __folder.parent / "checkpoints"
