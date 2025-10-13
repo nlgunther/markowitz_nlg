@@ -70,10 +70,10 @@ def generate_random_inputs(
 
 
 def get_solver() -> str:
-    if os.getenv("CI"):
-        return cp.CLARABEL
+    # if os.getenv("CI"):
+    return cp.CLARABEL
 
-    return cp.MOSEK if cp.MOSEK in cp.installed_solvers() else cp.CLARABEL
+    # return cp.MOSEK if cp.MOSEK in cp.installed_solvers() else cp.CLARABEL
 
 
 if __name__ == "__main__":

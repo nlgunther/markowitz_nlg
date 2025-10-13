@@ -36,9 +36,11 @@ def equal_weights(inputs: OptimizationInput) -> tuple[np.ndarray, float, cp.Prob
 
 def weight_limits_markowitz(
     inputs: OptimizationInput,
+    lb_factor: float = 0.00, # long-only
+    ub_factor: float = 0.5
 ) -> tuple[np.ndarray, float, cp.Problem]:
-    lb = np.ones(inputs.n_assets) * (-0.05)
-    ub = np.ones(inputs.n_assets) * 0.1
+    lb = np.ones(inputs.n_assets) * lb_factor
+    ub = np.ones(inputs.n_assets) * ub_factor
 
     data, param = get_basic_data_and_parameters(inputs)
 

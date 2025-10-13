@@ -91,7 +91,7 @@ def run_backtest(strategy: Callable, risk_target: float, verbose: bool = False) 
         .shift(-1)
         .dropna()
     )  # At time t includes data up to t+1
-    covariance_df = returns.ewm(halflife=125).cov()  # At time t includes data up to t
+    covariance_df = returns.ewm(halflife=125).cov()  # At time t includes data up to 
     indices = range(lookback, len(prices) - forward_smoothing)
     days = [prices.index[t] for t in indices]
     covariances = {}

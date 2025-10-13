@@ -3,6 +3,11 @@ figures
 
 .idea
 .vscode
+.pdf
+.docx
+.txt
+.ipynb_checkpoints
+.ipynb
 
 # all .DS_Store files
 **/.DS_Store
